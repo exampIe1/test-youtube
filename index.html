@@ -63,7 +63,15 @@ let launched = false;
 
 document.addEventListener("keydown", function(e){
 
-  pressed.add(e.key);
+  if(e.repeat) return;
+
+  if(e.code === "Digit1" || e.code === "Numpad1"){
+    pressed.add("1");
+  }
+
+  if(e.code === "Digit5" || e.code === "Numpad5"){
+    pressed.add("5");
+  }
 
   if(
     pressed.has("1") &&
@@ -78,7 +86,13 @@ document.addEventListener("keydown", function(e){
 
 document.addEventListener("keyup", function(e){
 
-  pressed.delete(e.key);
+  if(e.code === "Digit1" || e.code === "Numpad1"){
+    pressed.delete("1");
+  }
+
+  if(e.code === "Digit5" || e.code === "Numpad5"){
+    pressed.delete("5");
+  }
 
   if(!pressed.has("1") || !pressed.has("5")){
     launched = false;

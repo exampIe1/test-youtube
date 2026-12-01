@@ -167,6 +167,12 @@ header{
   font-size:21px;
   font-weight:bold;
   white-space:nowrap;
+  cursor:pointer;
+  user-select:none;
+}
+
+.logo:hover{
+  opacity:.8;
 }
 
 .search{
@@ -413,7 +419,7 @@ main{
 
 <header>
 
-  <div class="logo">▶ YouTube</div>
+  <div class="logo" id="homeButton">▶ YouTube</div>
 
   <form class="search" id="searchForm">
     <input
@@ -524,6 +530,50 @@ const nextButton =
 
 const playerSection =
   document.getElementById("playerSection");
+
+/* =================================
+   홈으로 이동
+================================= */
+
+document.getElementById("homeButton").addEventListener("click",function(){
+
+  // 검색 입력 초기화
+  searchInput.value = "";
+
+  // 검색 결과 초기화
+  results.innerHTML = "";
+
+  // 안내 문구 초기화
+  status.textContent =
+    "검색어를 입력하여 YouTube 영상을 찾아보세요.";
+
+  // 영상 정지
+  document.getElementById("player").src = "";
+
+  // 플레이어 숨기기
+  playerSection.style.display = "none";
+
+  // 검색 결과 제목 숨기기
+  document.getElementById("resultHeading").hidden = true;
+
+  // 페이지 이동 버튼 초기화
+  pagination.hidden = true;
+  prevButton.disabled = true;
+  nextButton.disabled = true;
+
+  // 검색 상태 초기화
+  nextPageToken = null;
+  previousPageToken = null;
+  currentQuery = "";
+  currentVideos = [];
+
+  // 맨 위로 이동
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+});
 
 /* =================================
    검색 요청

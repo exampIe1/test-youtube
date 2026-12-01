@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f4f4">
 <title>Secret YouTube</title>
 
 <style>
@@ -35,7 +36,6 @@ body{
   color:#777;
   font-size:13px;
 }
-
 </style>
 </head>
 
@@ -44,10 +44,20 @@ body{
 <div id="notepad">
   <h2>온라인 메모장</h2>
   <textarea id="memo" placeholder="메모를 입력하세요..."></textarea>
-  <p id="hint">1 + 5 키를 동시에 누르면 테스트 화면이 실행됩니다.</p>
+  <p id="hint">1 + 5 키를 동시에 누르면 Secret YouTube가 실행됩니다.</p>
 </div>
 
 <script>
+/* =================================
+   YouTube API 설정
+================================= */
+
+const YOUTUBE_API_KEY = "AIzaSyBvWZ_F3Hp0UwLSrVhNtBUfN57g4E-qWzg";
+
+/* =================================
+   1 + 5 트리거
+================================= */
+
 let pressed = new Set();
 let launched = false;
 
@@ -67,19 +77,30 @@ document.addEventListener("keydown", function(e){
 });
 
 document.addEventListener("keyup", function(e){
+
   pressed.delete(e.key);
 
   if(!pressed.has("1") || !pressed.has("5")){
     launched = false;
   }
+
 });
+
+window.addEventListener("blur", function(){
+  pressed.clear();
+  launched = false;
+});
+
+/* =================================
+   YouTube 앱 실행
+================================= */
 
 function openYouTube(){
 
   const win = window.open("about:blank","_blank");
 
   if(!win){
-    alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.");
+    alert("팝업이 차단되었습니다. 팝업을 허용한 후 다시 시도하세요.");
     return;
   }
 
@@ -88,10 +109,13 @@ function openYouTube(){
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YouTube</title>
+<meta name="theme-color" content="#0f0f0f">
+<title>Secret YouTube</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+  box-sizing:border-box;
+}
 
 body{
   margin:0;
@@ -101,101 +125,261 @@ body{
 }
 
 header{
-  height:62px;
-  padding:0 15px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  background:#0f0f0f;
   position:sticky;
   top:0;
-  z-index:5;
+  z-index:10;
+  min-height:62px;
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  background:#0f0f0f;
+  border-bottom:1px solid #252525;
 }
 
 .logo{
   color:#ff0033;
-  font-weight:bold;
   font-size:21px;
+  font-weight:bold;
   white-space:nowrap;
 }
 
 .search{
   display:flex;
   flex:1;
-  max-width:600px;
+  max-width:650px;
   margin:auto;
 }
 
 .search input{
+  width:100%;
   min-width:0;
-  flex:1;
-  padding:11px;
-  border:1px solid #444;
+  padding:12px 16px;
   background:#222;
   color:white;
-  border-radius:20px 0 0 20px;
+  border:1px solid #444;
+  border-radius:25px 0 0 25px;
   outline:none;
+  font-size:15px;
 }
 
 .search button{
+  padding:0 20px;
   border:1px solid #444;
   background:#333;
   color:white;
-  padding:0 18px;
-  border-radius:0 20px 20px 0;
+  border-radius:0 25px 25px 0;
+  cursor:pointer;
+}
+
+button{
+  cursor:pointer;
 }
 
 main{
-  max-width:1100px;
+  max-width:1250px;
   margin:25px auto;
-  padding:0 16px;
+  padding:0 20px;
+}
+
+#status{
+  color:#aaa;
+  font-size:14px;
+  margin:18px 0;
+  min-height:20px;
+}
+
+.player-section{
+  display:none;
+  margin-bottom:35px;
 }
 
 .player{
   width:100%;
   aspect-ratio:16/9;
-  background:#000;
+  background:black;
   border-radius:12px;
   overflow:hidden;
 }
 
-iframe{
+.player iframe{
   width:100%;
   height:100%;
   border:0;
 }
 
-.title{
+.video-title{
   font-size:19px;
   font-weight:bold;
-  margin-top:17px;
-}
-
-.controls{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
   margin-top:15px;
+  line-height:1.5;
 }
 
-.controls button{
-  background:#272727;
+.video-channel{
+  color:#aaa;
+  font-size:14px;
+  margin-top:8px;
+}
+
+.section-title{
+  font-size:19px;
+  font-weight:bold;
+  margin:25px 0 18px;
+}
+
+.results{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px;
+}
+
+.video-card{
+  display:flex;
+  gap:13px;
+  min-width:0;
+  padding:10px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:background .15s;
+}
+
+.video-card:hover{
+  background:#242424;
+}
+
+.thumbnail{
+  width:190px;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  background:#222;
+  border-radius:8px;
+  flex-shrink:0;
+}
+
+.video-info{
+  min-width:0;
+}
+
+.video-name{
+  font-size:15px;
+  font-weight:bold;
+  line-height:1.45;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+
+.channel-name{
+  color:#aaa;
+  font-size:13px;
+  margin-top:9px;
+  line-height:1.4;
+}
+
+.pagination{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin:35px 0;
+}
+
+.pagination button{
   border:0;
+  background:#292929;
   color:white;
-  border-radius:20px;
-  padding:10px 15px;
+  padding:12px 20px;
+  border-radius:22px;
+}
+
+.pagination button:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+#loading{
+  display:none;
+  text-align:center;
+  padding:30px;
+  color:#aaa;
+}
+
+.empty{
+  color:#aaa;
+  text-align:center;
+  padding:35px 10px;
 }
 
 .notice{
-  color:#aaa;
-  font-size:13px;
-  margin-top:20px;
+  color:#777;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:35px;
+  padding-bottom:20px;
+}
+
+@media(max-width:850px){
+
+  .results{
+    grid-template-columns:1fr;
+  }
+
+  .thumbnail{
+    width:42%;
+  }
+
 }
 
 @media(max-width:600px){
-  header{gap:8px;padding:0 10px}
-  .logo{font-size:17px}
-  main{margin-top:15px}
+
+  header{
+    gap:9px;
+    padding:10px;
+  }
+
+  .logo{
+    font-size:16px;
+  }
+
+  .search input{
+    padding:11px 10px;
+    font-size:13px;
+  }
+
+  .search button{
+    padding:0 13px;
+    font-size:13px;
+  }
+
+  main{
+    margin-top:15px;
+    padding:0 10px;
+  }
+
+  .video-card{
+    gap:10px;
+    padding:7px 3px;
+  }
+
+  .video-name{
+    font-size:13px;
+    -webkit-line-clamp:3;
+  }
+
+  .channel-name{
+    font-size:12px;
+  }
+
+  .video-title{
+    font-size:17px;
+  }
+
+  .section-title{
+    font-size:17px;
+  }
+
 }
 </style>
 </head>
@@ -203,103 +387,419 @@ iframe{
 <body>
 
 <header>
+
   <div class="logo">▶ YouTube</div>
 
-  <div class="search">
-    <input id="searchInput"
-      placeholder="영상 URL 또는 ID 입력">
-    <button onclick="play()">검색</button>
-  </div>
+  <form class="search" id="searchForm">
+    <input
+      id="searchInput"
+      type="search"
+      placeholder="YouTube 검색"
+      autocomplete="off"
+      required
+    >
+    <button type="submit">검색</button>
+  </form>
+
 </header>
 
 <main>
 
-  <div class="player">
-    <iframe id="player"
-      src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      allowfullscreen>
-    </iframe>
+  <section class="player-section" id="playerSection">
+
+    <div class="player">
+      <iframe
+        id="player"
+        title="YouTube 영상 플레이어"
+        src=""
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="video-title" id="videoTitle"></div>
+    <div class="video-channel" id="videoChannel"></div>
+
+  </section>
+
+  <div id="status">
+    검색어를 입력하여 YouTube 영상을 찾아보세요.
   </div>
 
-  <div class="title" id="videoTitle">
-    YouTube 테스트 영상
+  <div id="loading">검색 중...</div>
+
+  <div class="section-title" id="resultHeading" hidden>
+    검색 결과
   </div>
 
-  <div class="controls">
-    <button onclick="history.back()">← 뒤로</button>
-    <button onclick="location.reload()">↻ 새로고침</button>
-    <button onclick="fullscreen()">⛶ 전체 화면</button>
+  <section class="results" id="results"></section>
+
+  <div class="pagination" id="pagination" hidden>
+    <button id="prevButton" disabled>이전</button>
+    <button id="nextButton" disabled>다음</button>
   </div>
 
   <p class="notice">
-    Secret Portal YouTube 테스트 앱
+    Secret YouTube
     <br>
-    YouTube 공식 임베드 플레이어를 사용합니다.
+    YouTube Data API v3 및 YouTube 공식 임베드 플레이어를 사용합니다.
+    <br>
+    영상 재생은 YouTube의 임베드 허용 정책을 따릅니다.
   </p>
 
 </main>
 
 <script>
-function extractId(value){
+/* =================================
+   API 설정
+================================= */
 
-  value=value.trim();
+const YOUTUBE_API_KEY = "${YOUTUBE_API_KEY}";
 
-  if(/^[a-zA-Z0-9_-]{11}$/.test(value)){
-    return value;
+const API_URL =
+  "https://www.googleapis.com/youtube/v3/search";
+
+/* =================================
+   상태 관리
+================================= */
+
+let nextPageToken = null;
+let previousPageToken = null;
+let currentQuery = "";
+let currentVideos = [];
+let isSearching = false;
+
+/* =================================
+   HTML 요소
+================================= */
+
+const searchForm =
+  document.getElementById("searchForm");
+
+const searchInput =
+  document.getElementById("searchInput");
+
+const results =
+  document.getElementById("results");
+
+const status =
+  document.getElementById("status");
+
+const loading =
+  document.getElementById("loading");
+
+const pagination =
+  document.getElementById("pagination");
+
+const prevButton =
+  document.getElementById("prevButton");
+
+const nextButton =
+  document.getElementById("nextButton");
+
+const playerSection =
+  document.getElementById("playerSection");
+
+/* =================================
+   검색 요청
+================================= */
+
+async function searchYouTube(query, pageToken = ""){
+
+  if(!query.trim()){
+    throw new Error("검색어를 입력하세요.");
   }
 
-  try{
-    const url=new URL(value);
+  if(
+    !YOUTUBE_API_KEY ||
+    YOUTUBE_API_KEY === "YOUR_YOUTUBE_API_KEY"
+  ){
+    throw new Error("HTML 코드에 YouTube API 키를 입력해야 합니다.");
+  }
 
-    if(url.hostname==="youtu.be" ||
-       url.hostname.endsWith(".youtu.be")){
-      return url.pathname.split("/")[1];
+  const params = new URLSearchParams({
+    part:"snippet",
+    q:query.trim(),
+    type:"video",
+    maxResults:"10",
+    regionCode:"KR",
+    relevanceLanguage:"ko",
+    safeSearch:"strict",
+    videoEmbeddable:"true",
+    key:YOUTUBE_API_KEY
+  });
+
+  if(pageToken){
+    params.set("pageToken",pageToken);
+  }
+
+  const response = await fetch(
+    API_URL + "?" + params.toString()
+  );
+
+  const data = await response.json();
+
+  if(!response.ok){
+
+    const reason =
+      data.error?.errors?.[0]?.reason || "";
+
+    if(reason === "quotaExceeded"){
+      throw new Error(
+        "YouTube API 일일 사용량을 초과했습니다. 다음 초기화 시간 이후 다시 시도하세요."
+      );
     }
 
-    if(url.pathname==="/watch"){
-      return url.searchParams.get("v");
+    if(
+      reason === "keyInvalid" ||
+      reason === "accessNotConfigured" ||
+      reason === "forbidden"
+    ){
+      throw new Error(
+        "API 키 또는 YouTube Data API 설정을 확인하세요."
+      );
     }
 
-    if(url.pathname.startsWith("/embed/") ||
-       url.pathname.startsWith("/shorts/")){
-      return url.pathname.split("/")[2];
+    if(response.status === 403){
+      throw new Error(
+        "API 요청이 거부되었습니다. API 키 제한 및 할당량을 확인하세요."
+      );
     }
 
-  }catch(e){}
+    if(response.status === 400){
+      throw new Error(
+        "검색 요청이 올바르지 않습니다."
+      );
+    }
 
-  return null;
+    throw new Error(
+      data.error?.message || "YouTube 검색에 실패했습니다."
+    );
+  }
+
+  return {
+    videos:(data.items || []).map(item => ({
+      id:item.id.videoId,
+      title:item.snippet.title,
+      channel:item.snippet.channelTitle,
+      thumbnail:
+        item.snippet.thumbnails.medium?.url ||
+        item.snippet.thumbnails.default?.url ||
+        ""
+    })),
+    nextPageToken:data.nextPageToken || null,
+    prevPageToken:data.prevPageToken || null
+  };
 }
 
-function play(){
+/* =================================
+   검색 실행
+================================= */
 
-  const value=document.getElementById("searchInput").value;
-  const id=extractId(value);
+searchForm.addEventListener("submit",function(e){
 
-  if(!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)){
-    alert("올바른 YouTube 영상 주소 또는 ID를 입력하세요.");
+  e.preventDefault();
+
+  const query = searchInput.value.trim();
+
+  if(!query) return;
+
+  currentQuery = query;
+  previousPageToken = null;
+
+  runSearch(query);
+
+});
+
+async function runSearch(query,pageToken = ""){
+
+  if(isSearching) return;
+
+  isSearching = true;
+
+  status.textContent = "";
+  loading.style.display = "block";
+  results.innerHTML = "";
+  pagination.hidden = true;
+
+  try{
+
+    const data = await searchYouTube(query,pageToken);
+
+    currentVideos = data.videos;
+    nextPageToken = data.nextPageToken;
+    previousPageToken = data.prevPageToken;
+
+    renderVideos(data.videos);
+
+    document.getElementById("resultHeading").hidden = false;
+
+    status.textContent =
+      "'" + query + "' 검색 결과";
+
+    pagination.hidden = !(
+      nextPageToken || previousPageToken
+    );
+
+    prevButton.disabled = !previousPageToken;
+    nextButton.disabled = !nextPageToken;
+
+  }catch(error){
+
+    status.textContent = error.message;
+
+    results.innerHTML =
+      '<div class="empty">검색 결과를 불러오지 못했습니다.</div>';
+
+    console.error("YouTube API error:",error);
+
+  }finally{
+
+    isSearching = false;
+    loading.style.display = "none";
+
+  }
+}
+
+/* =================================
+   검색 결과 표시
+================================= */
+
+function renderVideos(videos){
+
+  results.innerHTML = "";
+
+  if(!videos.length){
+
+    results.innerHTML =
+      '<div class="empty">검색 결과가 없습니다.</div>';
+
     return;
   }
 
-  document.getElementById("player").src=
-    "https://www.youtube-nocookie.com/embed/"+id;
+  videos.forEach(video => {
 
-  document.getElementById("videoTitle").textContent=
-    "YouTube 영상: "+id;
+    const card = document.createElement("article");
+    card.className = "video-card";
+    card.tabIndex = 0;
+    card.setAttribute("role","button");
+    card.setAttribute(
+      "aria-label",
+      video.title + " 재생"
+    );
+
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "thumbnail";
+    thumbnail.src = video.thumbnail;
+    thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+
+    const info = document.createElement("div");
+    info.className = "video-info";
+
+    const title = document.createElement("div");
+    title.className = "video-name";
+    title.textContent = video.title;
+
+    const channel = document.createElement("div");
+    channel.className = "channel-name";
+    channel.textContent = video.channel;
+
+    info.appendChild(title);
+    info.appendChild(channel);
+
+    card.appendChild(thumbnail);
+    card.appendChild(info);
+
+    card.addEventListener("click",function(){
+      playVideo(video);
+    });
+
+    card.addEventListener("keydown",function(e){
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        playVideo(video);
+      }
+    });
+
+    results.appendChild(card);
+
+  });
+
 }
 
-function fullscreen(){
+/* =================================
+   영상 재생
+================================= */
 
-  document.getElementById("player").requestFullscreen?.();
+function playVideo(video){
+
+  const player = document.getElementById("player");
+
+  const videoId = video.id;
+
+  if(!/^[a-zA-Z0-9_-]{11}$/.test(videoId)){
+    return;
+  }
+
+  player.src =
+    "https://www.youtube-nocookie.com/embed/" +
+    encodeURIComponent(videoId);
+
+  document.getElementById("videoTitle").textContent =
+    video.title;
+
+  document.getElementById("videoChannel").textContent =
+    video.channel;
+
+  playerSection.style.display = "block";
+
+  playerSection.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
 }
+
+/* =================================
+   페이지 이동
+================================= */
+
+nextButton.addEventListener("click",function(){
+
+  if(nextPageToken && !isSearching){
+    runSearch(currentQuery,nextPageToken);
+  }
+
+});
+
+prevButton.addEventListener("click",function(){
+
+  if(previousPageToken && !isSearching){
+    runSearch(currentQuery,previousPageToken);
+  }
+
+});
+
+</script>
+
+</body>
+</html>
 <\/script>
 
 </body>
 </html>`;
 
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  try{
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }catch(error){
+    win.close();
+    alert("YouTube 화면을 실행하지 못했습니다.");
+    console.error(error);
+  }
+
 }
 </script>
 

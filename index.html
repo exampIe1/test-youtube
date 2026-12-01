@@ -4,112 +4,198 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Browser Lab</title>
+<title>Secret YouTube</title>
+
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#f4f4f4;
+  font-family:Arial,sans-serif;
+  color:#222;
 }
 
-body {
-  margin: 0;
-  background: #fff;
-  color: #202124;
-  font-family: Arial, sans-serif;
+#notepad{
+  padding:20px;
+  height:100vh;
 }
 
-header {
-  height: 62px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  border-bottom: 1px solid #eee;
+#memo{
+  width:100%;
+  height:80%;
+  border:1px solid #ddd;
+  padding:15px;
+  font-size:16px;
+  resize:none;
+  outline:none;
 }
 
-.logo {
-  color: #e62117;
-  font-size: 23px;
-  font-weight: bold;
+#hint{
+  color:#777;
+  font-size:13px;
 }
 
-.address {
-  display: flex;
-  gap: 8px;
-  padding: 12px;
-  background: #f1f3f4;
-}
+</style>
+</head>
 
-.address input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-size: 14px;
-}
+<body>
 
-button {
-  border: 0;
-  border-radius: 7px;
-  padding: 10px 14px;
-  background: #e62117;
-  color: white;
-  cursor: pointer;
-}
+<div id="notepad">
+  <h2>온라인 메모장</h2>
+  <textarea id="memo" placeholder="메모를 입력하세요..."></textarea>
+  <p id="hint">1 + 5 키를 동시에 누르면 테스트 화면이 실행됩니다.</p>
+</div>
 
-button:active {
-  opacity: .7;
-}
+<script>
+let pressed = new Set();
+let launched = false;
 
-main {
-  max-width: 950px;
-  margin: 24px auto;
-  padding: 0 15px;
-}
+document.addEventListener("keydown", function(e){
 
-.search {
-  display: flex;
-  gap: 8px;
-  margin: 20px 0;
-}
+  pressed.add(e.key);
 
-.search input {
-  flex: 1;
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 15px;
-}
-
-.player {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #111;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.info {
-  margin-top: 15px;
-  color: #666;
-  font-size: 13px;
-}
-
-@media(max-width:600px) {
-  main {
-    margin-top: 15px;
+  if(
+    pressed.has("1") &&
+    pressed.has("5") &&
+    !launched
+  ){
+    launched = true;
+    openYouTube();
   }
 
-  .logo {
-    font-size: 19px;
+});
+
+document.addEventListener("keyup", function(e){
+  pressed.delete(e.key);
+
+  if(!pressed.has("1") || !pressed.has("5")){
+    launched = false;
   }
+});
+
+function openYouTube(){
+
+  const win = window.open("about:blank","_blank");
+
+  if(!win){
+    alert("팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.");
+    return;
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#0f0f0f;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  height:62px;
+  padding:0 15px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#0f0f0f;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+.logo{
+  color:#ff0033;
+  font-weight:bold;
+  font-size:21px;
+  white-space:nowrap;
+}
+
+.search{
+  display:flex;
+  flex:1;
+  max-width:600px;
+  margin:auto;
+}
+
+.search input{
+  min-width:0;
+  flex:1;
+  padding:11px;
+  border:1px solid #444;
+  background:#222;
+  color:white;
+  border-radius:20px 0 0 20px;
+  outline:none;
+}
+
+.search button{
+  border:1px solid #444;
+  background:#333;
+  color:white;
+  padding:0 18px;
+  border-radius:0 20px 20px 0;
+}
+
+main{
+  max-width:1100px;
+  margin:25px auto;
+  padding:0 16px;
+}
+
+.player{
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+iframe{
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+.title{
+  font-size:19px;
+  font-weight:bold;
+  margin-top:17px;
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:15px;
+}
+
+.controls button{
+  background:#272727;
+  border:0;
+  color:white;
+  border-radius:20px;
+  padding:10px 15px;
+}
+
+.notice{
+  color:#aaa;
+  font-size:13px;
+  margin-top:20px;
+}
+
+@media(max-width:600px){
+  header{gap:8px;padding:0 10px}
+  .logo{font-size:17px}
+  main{margin-top:15px}
 }
 </style>
 </head>
@@ -117,133 +203,103 @@ iframe {
 <body>
 
 <header>
-  <div class="logo">▶ YouTube Lab</div>
-</header>
+  <div class="logo">▶ YouTube</div>
 
-<div class="address">
-  <button onclick="goBack()">←</button>
-  <button onclick="reload()">↻</button>
-  <input id="url" value="youtube.com"
-    placeholder="주소 입력">
-  <button onclick="navigate()">이동</button>
-</div>
+  <div class="search">
+    <input id="searchInput"
+      placeholder="영상 URL 또는 ID 입력">
+    <button onclick="play()">검색</button>
+  </div>
+</header>
 
 <main>
 
-  <h2>YouTube 테스트</h2>
-  <p>영상 주소 또는 영상 ID를 입력해 재생해 보세요.</p>
-
-  <div class="search">
-    <input id="video"
-      placeholder="YouTube 영상 URL 또는 ID">
-    <button onclick="play()">재생</button>
-  </div>
-
   <div class="player">
-    <iframe id="frame"
-      src="https://www.youtube.com/embed/M7lc1UVf-VE"
+    <iframe id="player"
+      src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowfullscreen>
     </iframe>
   </div>
 
-  <div class="info" id="status">
-    YouTube 임베드 테스트 화면
+  <div class="title" id="videoTitle">
+    YouTube 테스트 영상
   </div>
+
+  <div class="controls">
+    <button onclick="history.back()">← 뒤로</button>
+    <button onclick="location.reload()">↻ 새로고침</button>
+    <button onclick="fullscreen()">⛶ 전체 화면</button>
+  </div>
+
+  <p class="notice">
+    Secret Portal YouTube 테스트 앱
+    <br>
+    YouTube 공식 임베드 플레이어를 사용합니다.
+  </p>
 
 </main>
 
 <script>
-let historyStack = [];
-let current = -1;
+function extractId(value){
 
-function navigate() {
-  const value = document.getElementById("url").value.trim();
+  value=value.trim();
 
-  if (!value) return;
-
-  let target;
-
-  try {
-    target = new URL(
-      value.includes("://") ? value : "https://" + value
-    );
-  } catch {
-    alert("올바른 주소를 입력하세요.");
-    return;
+  if(/^[a-zA-Z0-9_-]{11}$/.test(value)){
+    return value;
   }
 
-  if (target.hostname.includes("youtube.com") ||
-      target.hostname.includes("youtu.be")) {
+  try{
+    const url=new URL(value);
 
-    const videoId = extractId(target.href);
-
-    if (videoId) {
-      document.getElementById("video").value = videoId;
-      play();
-      return;
+    if(url.hostname==="youtu.be" ||
+       url.hostname.endsWith(".youtu.be")){
+      return url.pathname.split("/")[1];
     }
-  }
 
-  document.getElementById("status").textContent =
-    "이 테스트 화면에서는 YouTube 영상 임베드만 지원합니다.";
+    if(url.pathname==="/watch"){
+      return url.searchParams.get("v");
+    }
+
+    if(url.pathname.startsWith("/embed/") ||
+       url.pathname.startsWith("/shorts/")){
+      return url.pathname.split("/")[2];
+    }
+
+  }catch(e){}
+
+  return null;
 }
 
-function extractId(url) {
-  try {
-    const u = new URL(url);
+function play(){
 
-    if (u.hostname.includes("youtu.be")) {
-      return u.pathname.slice(1);
-    }
+  const value=document.getElementById("searchInput").value;
+  const id=extractId(value);
 
-    if (u.pathname === "/watch") {
-      return u.searchParams.get("v");
-    }
-
-    if (u.pathname.startsWith("/embed/")) {
-      return u.pathname.split("/")[2];
-    }
-
-    if (u.pathname.startsWith("/shorts/")) {
-      return u.pathname.split("/")[2];
-    }
-
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function play() {
-  const input = document.getElementById("video").value.trim();
-
-  const id = extractId(
-    input.includes("://") ? input :
-    "https://www.youtube.com/watch?v=" + input
-  );
-
-  if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+  if(!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)){
     alert("올바른 YouTube 영상 주소 또는 ID를 입력하세요.");
     return;
   }
 
-  const frame = document.getElementById("frame");
+  document.getElementById("player").src=
+    "https://www.youtube-nocookie.com/embed/"+id;
 
-  frame.src = "https://www.youtube.com/embed/" + id;
-
-  document.getElementById("status").textContent =
-    "영상 ID: " + id;
+  document.getElementById("videoTitle").textContent=
+    "YouTube 영상: "+id;
 }
 
-function reload() {
-  const frame = document.getElementById("frame");
-  frame.src = frame.src;
-}
+function fullscreen(){
 
-function goBack() {
-  document.getElementById("status").textContent =
-    "이 테스트 버전은 영상 재생 기록을 지원하지 않습니다.";
+  document.getElementById("player").requestFullscreen?.();
+}
+<\/script>
+
+</body>
+</html>`;
+
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
 }
 </script>
 
